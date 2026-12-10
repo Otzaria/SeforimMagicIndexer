@@ -1,28 +1,36 @@
-# Contributing to Zayit
+# Contributing to SeforimMagicIndexer
 
-Thanks for your interest in contributing! A few simple rules keep the project
-clean and legally clear.
+Thanks for your interest in contributing! SeforimMagicIndexer is part of
+[Zayit](https://github.com/kdroidFilter/Zayit) and follows the same rules, which
+keep the project clean and legally clear.
 
 ## License of your contributions (inbound = outbound)
 
-Zayit is licensed under the **GNU AGPL v3** together with the **additional
-attribution term** under Section 7(b) of that license (the "Powered by the
-technologies that drive Zayit — https://zayitapp.com/" requirement). See
+SeforimMagicIndexer, like Zayit, is licensed under the **Zayit Public License**: the GNU AGPL v3,
+plus a grant back to the maintainer, the "Powered by the technologies that drive
+Zayit — https://zayitapp.com/" attribution and a trademark clause. See
 [`LICENSE`](LICENSE) for the full text.
 
-By submitting a contribution (pull request, patch, or any other form), you agree
-that your contribution is licensed under **exactly the same terms as the
-project**, namely the GNU AGPL v3 **and** the additional attribution term under
-Section 7(b).
+By submitting a contribution (pull request, patch, or any other form), you
+license it under the same terms as the project. There is no CLA to sign.
 
-You **retain the copyright** on your contribution — there is no copyright
-assignment and no Contributor License Agreement. You simply license your work
-under the project's terms, and the attribution requirement continues to apply to
-your contribution and to any work derived from it.
+## Open core and the grant back
+
+Zayit is **open core** (see "Open core" in [Zayit's README](https://github.com/kdroidFilter/Zayit#open-core)): its core, SeforimMagicIndexer included, is
+free under the Zayit Public License, and its official builds also include
+proprietary modules, such as the smart siddur. Section 3 of the license lets
+your contribution be part of those builds too:
+
+- You **keep the copyright** on your contribution — there is no copyright
+  assignment.
+- By submitting it (or by distributing a modified version, in a fork for
+  instance), you grant the maintainer a broad license on it, which allows
+  distributing it under other terms too (including with proprietary modules),
+  and a patent license.
 
 ## Developer Certificate of Origin (DCO)
 
-We do not use a CLA. Instead, every commit must be signed off under the
+Every commit must be signed off under the
 [Developer Certificate of Origin 1.1](https://developercertificate.org/). By
 signing off, you certify that you wrote the code or otherwise have the right to
 submit it under the project's license.
