@@ -394,7 +394,7 @@ class LineBatchPipelineTest {
                     consume = { _, _ -> error("No successful results") },
                 )
             }
-            assertEquals("source cancelled", failure.cause?.message)
+            assertEquals("source cancelled", failure.message)
             assertEquals(0, active.get())
         }
     }

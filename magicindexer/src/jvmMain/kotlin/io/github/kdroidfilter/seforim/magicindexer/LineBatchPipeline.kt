@@ -136,7 +136,8 @@ internal suspend fun <T> runLineBatchPipeline(
         } catch (e: Throwable) {
             // Also cancel the scope if a producer throws CancellationException
             // after publishing a promise but before putting it in the work queue.
-            this@coroutineScope.cancel("Batch production failed", e)
+            // Preserve its original cancellation reason, as the workers do.
+            if (e is CancellationException) this@coroutineScope.cancel(e)
             throw e
         } finally {
             work.close()
