@@ -1,5 +1,6 @@
 package io.github.kdroidfilter.seforim.magicindexer
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -115,9 +116,10 @@ internal suspend fun <T> runLineBatchPipeline(
                     pending.result.complete(process(pending.batch))
                 } catch (e: Throwable) {
                     // CancellationException alone does not fail a launch's
-                    // parent. Complete the promise as well so the ordered
-                    // consumer cannot wait forever on a cancelled request.
+                    // parent. Cancel the scope too: the ordered consumer may
+                    // still be waiting for an earlier request indefinitely.
                     pending.result.completeExceptionally(e)
+                    if (e is CancellationException) this@coroutineScope.cancel(e)
                     throw e
                 }
             }

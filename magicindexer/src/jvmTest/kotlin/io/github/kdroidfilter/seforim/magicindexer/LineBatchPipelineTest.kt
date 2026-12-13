@@ -236,6 +236,47 @@ class LineBatchPipelineTest {
     }
 
     @Test
+    fun laterRequestCancellationStopsAnEarlierRequestAndBlockedProducer() = runBlocking {
+        withTimeout(10_000) {
+            val firstStarted = CompletableDeferred<Unit>()
+            val producerAtBound = CompletableDeferred<Unit>()
+            val active = AtomicInteger()
+            val emitted = AtomicInteger()
+            val consumed = AtomicInteger()
+            val failure = assertFailsWith<CancellationException> {
+                runLineBatchPipeline(
+                    concurrency = 2,
+                    produce = { emit ->
+                        repeat(100) { index ->
+                            if (emitted.incrementAndGet() == 4) producerAtBound.complete(Unit)
+                            emit(batch(index))
+                        }
+                    },
+                    process = { item ->
+                        active.incrementAndGet()
+                        try {
+                            if (item.startIndex == 0) {
+                                firstStarted.complete(Unit)
+                                awaitCancellation()
+                            }
+                            firstStarted.await()
+                            producerAtBound.await()
+                            throw CancellationException("later request cancelled")
+                        } finally {
+                            active.decrementAndGet()
+                        }
+                    },
+                    consume = { _, _ -> consumed.incrementAndGet() },
+                )
+            }
+            assertEquals("later request cancelled", failure.message)
+            assertEquals(0, active.get())
+            assertEquals(4, emitted.get())
+            assertEquals(0, consumed.get())
+        }
+    }
+
+    @Test
     fun producerFailureCancelsInFlightRequests() = runBlocking {
         withTimeout(10_000) {
             val active = AtomicInteger()

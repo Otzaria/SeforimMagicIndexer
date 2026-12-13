@@ -7,7 +7,8 @@ their previous filtering behavior. `SeforimRepository.getLines` uses an inclusiv
 end index; consecutive pages therefore use `0..255`, `256..511`, and so on.
 
 The producer checks processed IDs once per nonempty page with an `IN` query of at
-most 256 IDs. It does not load all processed IDs or all source lines for a book.
+most 256 IDs for a source database with one row per line index, as produced by the
+library generator. It does not load all processed IDs or all source lines for a book.
 Source IDs remain the resume key, with no schema or ID migration.
 
 ## Backpressure and ordering
@@ -43,8 +44,10 @@ output database. Empty/invalid LLM responses keep the existing behavior: no
 processed markers are written, and the remaining source batches can continue.
 A valid response with zero entries still marks its source lines processed.
 
-Producer, worker and consumer failures cancel the pipeline. Its child jobs finish
-before `processLines` closes either database. The existing HTTP provider remains
+Producer, worker and consumer failures cancel the pipeline. A worker's independent
+`CancellationException` also cancels the scope immediately, even if the ordered
+consumer is still waiting for an earlier request. Its child jobs finish before
+`processLines` closes either database. The existing HTTP provider remains
 blocking and keeps its 160-second timeout; cancellation prevents a completed
 response from being committed, but does not claim to immediately interrupt an
 HTTP call that ignores interruption.
@@ -62,7 +65,9 @@ The pipeline tests cover inclusive page boundaries, sparse/empty pages, blank
 and processed lines across a batch boundary, a partial final batch, and integer
 overflow at the last page. They also gate requests deterministically to check
 concurrency, ordered commits, producer backpressure, and failure/cancellation on
-each side of the pipeline without a live LLM.
+each side of the pipeline without a live LLM. A later-worker cancellation test
+holds the first worker and the producer until the queue reaches its bound, then
+checks that all workers finish and no result is committed.
 
 The one-million-line source test blocks the request workers and observes only
 one 256-row source page, one processed-ID lookup, and five prepared batches at
@@ -72,4 +77,6 @@ retention directly; it is not a production throughput or LLM latency benchmark.
 The writer tests use a real SQLite driver and the generated SQLDelight schema.
 Triggers inject failures during entry insertion and during marker insertion;
 the tests verify rollback, preservation of previously committed data, successful
-resume, idempotent markers, and page-scoped processed-ID lookup.
+resume, idempotent markers, and page-scoped processed-ID lookup. A file-backed
+database test closes and reopens the driver after a failed transaction and after
+a successful retry to check that rollback and resume markers survive a restart.
