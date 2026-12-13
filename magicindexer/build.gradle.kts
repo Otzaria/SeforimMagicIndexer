@@ -59,5 +59,5 @@ tasks.register<JavaExec>("runCrossFamilyPostProcessor") {
     group = "application"
     description = "Remove forms that spell a sibling acronym of their family from the database"
     mainClass.set("io.github.kdroidfilter.seforim.magicindexer.CrossFamilyPostProcessorKt")
-    classpath = kotlin.jvm().compilations["main"].runtimeDependencyFiles
+    classpath = files(tasks.named("jvmJar")) + kotlin.jvm().compilations["main"].runtimeDependencyFiles
 }
